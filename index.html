@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мой график</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c30;--panel2:#1a2540;--line:#2b3855;--muted:#9ba9c4;--text:#f3f6ff;--accent:#a78bfa;--green:#6ee7b7;--red:#fda4af;--yellow:#fcd34d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#20234a 0,transparent 42%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:clamp(28px,5vw,42px);margin:0;letter-spacing:-1.5px}.sub{color:var(--muted);margin-top:5px;font-size:14px}
+button,.filebtn,select,input{font:inherit}button,.filebtn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:11px 15px;cursor:pointer;font-weight:700}button.primary{background:var(--accent);color:#17132a;border-color:transparent}button:hover,.filebtn:hover{filter:brightness(1.12)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.card,.section{background:linear-gradient(145deg,#17223a,#11192b);border:1px solid var(--line);border-radius:18px;padding:19px}
+.card .label{color:var(--muted);font-size:13px;font-weight:800;letter-spacing:1px}.time{font-size:clamp(25px,4vw,36px);font-weight:800;margin:12px 0 4px;letter-spacing:-1px}.hint{color:var(--muted);font-size:13px}
+.section{margin-top:16px}.section h2{font-size:19px;margin:0 0 8px}.section p{color:var(--muted);font-size:13px;line-height:1.55}
+.upload{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.upload input[type=file]{max-width:100%;color:var(--muted)}#status{font-size:13px;color:var(--yellow);margin-top:10px;white-space:pre-wrap}
+.monthhead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.monthhead input{background:#0d1527;border:1px solid var(--line);color:var(--text);padding:9px;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.dow{text-align:center;color:var(--muted);font-size:11px;font-weight:800;padding:4px}
+.day{min-height:82px;background:#0e1729;border:1px solid var(--line);border-radius:11px;padding:8px;min-width:0}.day.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.num{font-size:12px;color:var(--muted);font-weight:800}.shift{font-size:11px;font-weight:800;margin-top:7px;overflow-wrap:anywhere}.off{color:var(--green)}.unknown{color:var(--yellow)}.work{color:#d8ccff}
+.editor{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.editday{background:#0e1729;border:1px solid var(--line);padding:8px;border-radius:10px}.editday b{display:block;font-size:12px;margin-bottom:6px}.editday input{width:100%;min-width:0;background:#18233a;border:1px solid #344361;color:white;border-radius:7px;padding:7px 5px;font-size:11px;margin:3px 0}
+.small{font-size:11px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+#preview{max-width:100%;max-height:260px;display:none;margin-top:12px;border-radius:12px;border:1px solid var(--line)}
+@media(max-width:650px){main{padding:20px 12px}.cards{grid-template-columns:1fr}.editor{grid-template-columns:repeat(4,minmax(0,1fr))}.day{min-height:72px;padding:6px}.shift{font-size:10px}}
+
+.modal{display:none;position:fixed;inset:0;background:#050914eF;z-index:20;padding:14px;overflow:auto}.modal.open{display:flex;align-items:flex-start;justify-content:center}.modalbox{width:min(100%,1000px);margin:auto;background:#131d32;border:1px solid #405071;border-radius:18px;padding:18px;box-shadow:0 25px 80px #0009}.modalhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.modalhead h2{margin:0 0 5px;font-size:20px}.reviewtablewrap{overflow:auto;max-height:60vh;border:1px solid var(--line);border-radius:10px}.reviewtable{border-collapse:collapse;width:100%;font-size:12px}.reviewtable th,.reviewtable td{padding:7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.reviewtable th{position:sticky;top:0;background:#202d48;z-index:1}.reviewtable input{width:145px;max-width:35vw;background:#0d1527;border:1px solid #405071;border-radius:7px;color:white;padding:7px}.reviewtable .finalinput{width:165px}.reviewtable tr.flag td{background:#392c1b44}.modal .actions{position:sticky;bottom:0;background:#131d32;padding-top:10px}
+
+</style>
+</head>
+<body><main>
+<header class="top"><div><h1>Мой график</h1><div class="sub">Хатамова Наргиза Бахтияровна · персональное расписание</div></div><button id="clearBtn">Сбросить данные</button></header>
+<div class="cards">
+ <article class="card"><div class="label">СЕГОДНЯ</div><div class="time" id="todayTime">—</div><div class="hint" id="todayDate"></div></article>
+ <article class="card"><div class="label">ЗАВТРА</div><div class="time" id="tomorrowTime">—</div><div class="hint" id="tomorrowDate"></div></article>
+</div>
+<section class="section"><h2>Загрузить фотографию графика</h2><p>Выбери фото или снимок таблицы. Распознавание текста запускается в браузере. Из-за наклона, мелкой печати и одинаковых ФИО OCR может ошибаться — обязательно проверь распознанные данные в редакторе ниже.</p>
+<div class="upload"><input id="photo" type="file" accept="image/*"><button class="primary" id="scanBtn">Распознать текст</button></div><img id="preview" alt="Предпросмотр графика"><div id="status">Фото ещё не загружено.</div><div class="small">Для OCR требуется интернет, чтобы загрузить библиотеку Tesseract.js и языковые данные.</div></section>
+<section class="section"><h2>График на весь месяц</h2><div class="monthhead"><div><input id="month" type="month"></div><div class="small">Время указывай как 09:00-18:00, выходной — В или -</div></div><div class="grid" id="calendar"></div></section>
+<section class="section"><h2>Редактор смен</h2><p>Вводи данные из двух строк с одинаковым ФИО. Сайт объединит их по дням: если в одной строке выходной, а в другой смена — возьмёт смену; если обе выходные — выходной. Если обе строки содержат смены, обе сохранятся и день будет отмечен для проверки. Коды вроде ДО-3 и ОТ не считаются выходным автоматически.</p>
+<div class="editor" id="editor"></div><div class="actions"><button class="primary" id="saveBtn">Сохранить график</button><button id="fillDemo">Заполнить пример</button></div></section>
+<section class="section"><h2>Текст, распознанный с фотографии</h2><p>Это результат OCR для проверки. Он не заполняет расписание автоматически: в плотной таблице распознавание может перепутать границы столбцов и две одинаковые строки.</p><textarea id="ocrText" rows="7" style="width:100%;background:#0d1527;color:#e9edff;border:1px solid var(--line);border-radius:10px;padding:12px"></textarea></section>
+
+<div id="reviewModal" class="modal" aria-hidden="true"><div class="modalbox"><div class="modalhead"><div><h2>Проверка распознанного графика</h2><div class="small" id="reviewInfo">Проверь смены перед сохранением</div></div><button id="closeReview">Закрыть</button></div><p class="small">В колонках «Строка 1» и «Строка 2» показано, что удалось считать с фотографии. В поле «Итог» можно исправить объединённую смену. Неизвестные обозначения не превращаются автоматически в выходной.</p><div class="reviewtablewrap"><table class="reviewtable"><thead><tr><th>Дата</th><th>Строка 1</th><th>Строка 2</th><th>Итог (можно изменить)</th></tr></thead><tbody id="reviewRows"></tbody></table></div><div class="actions"><button class="primary" id="confirmReview">Подтвердить и сохранить</button><button id="cancelReview">Отмена</button></div></div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const TARGET='Хатамова Наргиза Бахтияровна';
+const $=id=>document.getElementById(id);
+let entries={};
+const monthInput=$('month');
+const now=new Date();
+monthInput.value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+function daysInMonth(){const [y,m]=monthInput.value.split('-').map(Number);return new Date(y,m,0).getDate()}
+function key(d){return `${monthInput.value}-${String(d).padStart(2,'0')}`}
+function normalize(v){return (v||'').trim().replace(/[–—]/g,'-').replace(/\s+/g,' ')}
+function isOff(v){return /^(-|в|о)$/i.test(normalize(v))}
+function isEmpty(v){return !normalize(v)}
+function combine(a,b){
+ a=normalize(a);b=normalize(b);
+ if(!a&&!b)return '';
+ if(isOff(a)&&isOff(b))return 'Выходной';
+ if(isOff(a))return b;
+ if(isOff(b))return a;
+ if(!a)return b;if(!b)return a;
+ if(a.toLowerCase()===b.toLowerCase())return a;
+ return `${a} / ${b} ⚠`;
+}
+function render(){
+ const n=daysInMonth();const [y,m]=monthInput.value.split('-').map(Number);
+ const first=(new Date(y,m-1,1).getDay()+6)%7;
+ const cal=$('calendar');cal.innerHTML='';
+ ['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'].forEach(x=>{let e=document.createElement('div');e.className='dow';e.textContent=x;cal.append(e)});
+ for(let i=0;i<first;i++){let e=document.createElement('div');cal.append(e)}
+ for(let d=1;d<=n;d++){let e=document.createElement('div');e.className='day';if(y===now.getFullYear()&&m===now.getMonth()+1&&d===now.getDate())e.classList.add('today');
+ let v=combine(entries[key(d)]?.a,entries[key(d)]?.b);let label=isEmpty(v)?'Не заполнено':(/выходной/i.test(v)?'ВЫХОДНОЙ':v);
+ e.innerHTML=`<div class="num">${d}</div><div class="shift ${/выходной/i.test(v)?'off':isEmpty(v)?'unknown':'work'}"></div>`;e.querySelector('.shift').textContent=label;cal.append(e)}
+ renderEditor();renderCurrent();
+}
+function renderEditor(){let ed=$('editor');ed.innerHTML='';for(let d=1;d<=daysInMonth();d++){let k=key(d);let data=entries[k]||{a:'',b:''};let box=document.createElement('div');box.className='editday';box.innerHTML=`<b>${d} число</b><input aria-label="Строка 1, день ${d}" placeholder="Строка 1" value="${esc(data.a)}"><input aria-label="Строка 2, день ${d}" placeholder="Строка 2" value="${esc(data.b)}">`;let ins=box.querySelectorAll('input');ins[0].addEventListener('input',e=>{(entries[k]??={a:'',b:''}).a=e.target.value;renderCurrent();});ins[1].addEventListener('input',e=>{(entries[k]??={a:'',b:''}).b=e.target.value;renderCurrent();});ed.append(box)}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderCurrent(){const [y,m]=monthInput.value.split('-').map(Number);const t=new Date();const d=t.getDate();const same=y===t.getFullYear()&&m===t.getMonth()+1;show('today',same?d:null);let next=new Date(t);next.setDate(t.getDate()+1);show('tomorrow',(next.getFullYear()===y&&next.getMonth()+1===m)?next.getDate():null)}
+function show(which,d){const el=$(which+'Time'),date=$(which+'Date');if(!d){el.textContent='Нет данных';date.textContent='Выбран другой месяц';return}let v=combine(entries[key(d)]?.a,entries[key(d)]?.b);el.textContent=!v?'Не заполнено':(/выходной/i.test(v)?'ВЫХОДНОЙ':v);date.textContent=new Date(...monthInput.value.split('-').map(Number).map((x,i)=>i===1?x-1:x),d).toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'long'})}
+monthInput.addEventListener('change',render);
+$('saveBtn').onclick=()=>{localStorage.setItem('mySchedule',JSON.stringify({month:monthInput.value,entries}));$('status').textContent='График сохранён в этом браузере.';render()};
+$('clearBtn').onclick=()=>{if(confirm('Удалить сохранённый график?')){localStorage.removeItem('mySchedule');entries={};render();$('status').textContent='Данные очищены.'}};
+$('fillDemo').onclick=()=>{for(let d=1;d<=daysInMonth();d++)entries[key(d)]={a:d%3===0?'В':'09:00-18:00',b:d%5===0?'11:00-20:00':'В'};render()};
+let imageFile=null;
+$('photo').onchange=e=>{imageFile=e.target.files[0];if(imageFile){let url=URL.createObjectURL(imageFile);$('preview').src=url;$('preview').style.display='block';$('status').textContent='Фото загружено. Нажми «Распознать текст».'}};
+function findHatamovaRows(words, imageWidth, imageHeight){
+ const hits=words.filter(w=>/хатамов[аы]/i.test(w.text||'') && w.confidence>15);
+ const ys=[];hits.forEach(w=>{const y=(w.bbox.y0+w.bbox.y1)/2;if(!ys.some(v=>Math.abs(v-y)<Math.max(9,imageHeight*.012)))ys.push(y)});
+ ys.sort((a,b)=>a-b);return ys.slice(0,2);
+}
+function readCell(words,x0,x1,y0,y1){
+ const band=words.filter(w=>{const x=(w.bbox.x0+w.bbox.x1)/2,y=(w.bbox.y0+w.bbox.y1)/2;return x>=x0&&x<x1&&y>=y0&&y<=y1&&w.confidence>12;}).sort((a,b)=>a.bbox.y0-b.bbox.y0);
+ let txt=band.map(w=>w.text).join(' ').replace(/[—–]/g,'-');
+ const times=txt.match(/(?:[01]?\d|2[0-3])\s*[:.]\s*[0-5]\d/g)||[];
+ const norm=times.map(t=>t.replace(/\s/g,'').replace('.',':'));
+ if(norm.length>=2)return norm[0]+'-'+norm[1];
+ if(norm.length===1)return norm[0]+' ⚠';
+ if(/\b[ВОO]\b/i.test(txt))return 'В';
+ if(/[-—]/.test(txt))return '-';
+ return txt.trim().slice(0,24);
+}
+function openReview(row1,row2,detected){
+ const body=$('reviewRows');body.innerHTML='';const count=daysInMonth();
+ $('reviewInfo').textContent=`Обнаружено строк с фамилией: ${detected}. Проверь каждый день месяца.`;
+ for(let d=1;d<=count;d++){const a=row1[d-1]||'',b=row2[d-1]||'';const merged=combine(a,b);const tr=document.createElement('tr');if(a&&b&&!isOff(a)&&!isOff(b)&&a!==b)tr.className='flag';
+ tr.innerHTML=`<td>${d}</td><td>${esc(a||'—')}</td><td>${esc(b||'—')}</td><td><input class="finalinput" data-day="${d}" value="${esc(merged)}" placeholder="Например 09:00-18:00"></td>`;body.append(tr)}
+ $('reviewModal').classList.add('open');$('reviewModal').setAttribute('aria-hidden','false');
+}
+function closeReview(){$('reviewModal').classList.remove('open');$('reviewModal').setAttribute('aria-hidden','true')}
+$('closeReview').onclick=closeReview;$('cancelReview').onclick=closeReview;
+$('confirmReview').onclick=()=>{const fields=[...$('reviewRows').querySelectorAll('input[data-day]')];fields.forEach(inp=>{const d=Number(inp.dataset.day),k=key(d);entries[k]={a:inp.value.trim(),b:'В'};});localStorage.setItem('mySchedule',JSON.stringify({month:monthInput.value,entries}));closeReview();render();$('status').textContent='Проверенный график сохранён. При необходимости его можно изменить в редакторе.'};
+$('scanBtn').onclick=async()=>{if(!imageFile){$('status').textContent='Сначала выбери фотографию.';return}if(!window.Tesseract){$('status').textContent='Не удалось загрузить OCR. Проверь подключение к интернету.';return}
+ $('scanBtn').disabled=true;$('status').textContent='Распознаю фотографию и ищу обе строки Хатамовой…';
+ try{const result=await Tesseract.recognize(imageFile,'rus+eng',{logger:m=>{if(m.status)$('status').textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'')}});$('ocrText').value=result.data.text;
+ const img=await createImageBitmap(imageFile);const rows=findHatamovaRows(result.data.words||[],img.width,img.height);const rowData=[[],[]];
+ // Координаты столбцов соответствуют шаблону таблицы из примера: ФИО слева, затем 31 дневной столбец.
+ const left=img.width*.115,right=img.width*.965,col=(right-left)/31;const band=img.height*.014;
+ for(let r=0;r<2;r++){if(rows[r]===undefined)continue;for(let d=1;d<=31;d++){const x0=left+(d-1)*col+col*.04,x1=left+d*col-col*.04;rowData[r][d-1]=readCell(result.data.words||[],x0,x1,rows[r]-band,rows[r]+band)}}
+ const found=rows.length;$('status').textContent=`OCR завершён. Найдено строк с фамилией: ${found}. Открылось окно проверки — внимательно проверь распознанные ячейки.`;openReview(rowData[0],rowData[1],found);
+ }catch(e){$('status').textContent='Ошибка распознавания: '+e.message}finally{$('scanBtn').disabled=false}};
+try{const saved=JSON.parse(localStorage.getItem('mySchedule')||'null');if(saved){monthInput.value=saved.month;entries=saved.entries||{}}}catch(e){}
+render();
+</script></body></html>
